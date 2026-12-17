@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Inventory System</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/datatables/dataTables.bootstrap5.min.css">
+  <link rel="stylesheet" href="/vendor/datatables/buttons.bootstrap5.min.css">
+</head>
+<body class="bg-body-tertiary min-vh-100 d-flex flex-column">
+  <nav class="navbar navbar-expand-lg border-bottom bg-body sticky-top">
+    <div class="container-fluid px-4">
+      <div class="d-flex flex-column">
+        <span class="navbar-brand mb-0 h1 fw-bold fs-5">Product Inventory System</span>
+        <span class="text-body-secondary small">Developed by Safi Ahmad &middot; BSCS 5th Semester &middot; Qarshi University</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <span id="currentUserBadge" class="badge text-bg-secondary d-none"></span>
+        <button type="button" id="themeToggleBtn" class="btn btn-outline-secondary btn-sm">
+          Dark Mode
+        </button>
+        <button type="button" id="logoutBtn" class="btn btn-outline-danger btn-sm">
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid px-4 py-4 flex-grow-1">
+    <div id="pageAlert" class="alert alert-dismissible fade show d-none" role="alert">
+      <span id="pageAlertText"></span>
+      <button type="button" class="btn-close" id="pageAlertClose" aria-label="Close"></button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="text-body-secondary small text-uppercase fw-semibold">Total Products</div>
+            <div id="cardTotalProducts" class="fs-3 fw-bold mt-1">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="text-body-secondary small text-uppercase fw-semibold">Total Units in Stock</div>
+            <div id="cardTotalUnits" class="fs-3 fw-bold mt-1">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="text-body-secondary small text-uppercase fw-semibold">Inventory Retail Value</div>
+            <div id="cardTotalValue" class="fs-3 fw-bold mt-1">$0.00</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="text-body-secondary small text-uppercase fw-semibold">Low / Out of Stock</div>
+            <div id="cardLowStock" class="fs-3 fw-bold text-warning mt-1">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Table Card -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-body py-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-4">
+            <h2 class="h5 mb-0 fw-bold">Products</h2>
+          </div>
+          <div class="col-12 col-md-8 d-flex flex-wrap justify-content-md-end align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <label for="statusFilter" class="form-label mb-0 small fw-semibold text-nowrap">Status:</label>
+              <select id="statusFilter" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="In Stock">In Stock</option>
+                <option value="Low Stock">Low Stock</option>
+                <option value="Out of Stock">Out of Stock</option>
+                <option value="Discontinued">Discontinued</option>
+              </select>
+            </div>
+            <div id="tableButtonsContainer" class="d-flex gap-2"></div>
+            <button type="button" id="addProductBtn" class="btn btn-primary btn-sm">
+              + Add Product
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="table-responsive">
+          <table id="productsTable" class="table table-hover align-middle w-100">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>SKU</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Brand</th>
+                <th>Supplier</th>
+                <th>Unit Price</th>
+                <th>Cost Price</th>
+                <th>Qty</th>
+                <th>Reorder Lvl</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-top bg-body py-3 mt-auto">
+    <div class="container-fluid px-4 text-center text-body-secondary small">
+      Product Inventory System &middot; Safi Ahmad, BSCS 5th Semester, Qarshi University
+    </div>
+  </footer>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal fade" id="productFormModal" tabindex="-1" aria-labelledby="productFormModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="productForm" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="productFormModalLabel">Add Product</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="formError" class="alert alert-danger d-none" role="alert"></div>
+            <input type="hidden" id="productId">
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="sku" class="form-label fw-semibold">SKU *</label>
+                <input type="text" class="form-control" id="sku" maxlength="50" required>
+              </div>
+              <div class="col-md-8">
+                <label for="name" class="form-label fw-semibold">Product Name *</label>
+                <input type="text" class="form-control" id="name" maxlength="150" required>
+              </div>
+
+              <div class="col-md-4">
+                <label for="category" class="form-label fw-semibold">Category *</label>
+                <input type="text" class="form-control" id="category" maxlength="80" required>
+              </div>
+              <div class="col-md-4">
+                <label for="brand" class="form-label fw-semibold">Brand *</label>
+                <input type="text" class="form-control" id="brand" maxlength="80" required>
+              </div>
+              <div class="col-md-4">
+                <label for="supplier" class="form-label fw-semibold">Supplier *</label>
+                <input type="text" class="form-control" id="supplier" maxlength="120" required>
+              </div>
+
+              <div class="col-md-3">
+                <label for="unit_price" class="form-label fw-semibold">Unit Price ($) *</label>
+                <input type="number" class="form-control" id="unit_price" step="0.01" min="0" required>
+              </div>
+              <div class="col-md-3">
+                <label for="cost_price" class="form-label fw-semibold">Cost Price ($) *</label>
+                <input type="number" class="form-control" id="cost_price" step="0.01" min="0" required>
+              </div>
+              <div class="col-md-3">
+                <label for="quantity" class="form-label fw-semibold">Quantity *</label>
+                <input type="number" class="form-control" id="quantity" step="1" min="0" required>
+              </div>
+              <div class="col-md-3">
+                <label for="reorder_level" class="form-label fw-semibold">Reorder Level *</label>
+                <input type="number" class="form-control" id="reorder_level" step="1" min="0" required>
+              </div>
+
+              <div class="col-md-4">
+                <label for="status" class="form-label fw-semibold">Status *</label>
+                <select class="form-select" id="status" required>
+                  <option value="In Stock">In Stock</option>
+                  <option value="Low Stock">Low Stock</option>
+                  <option value="Out of Stock">Out of Stock</option>
+                  <option value="Discontinued">Discontinued</option>
+                </select>
+              </div>
+
+              <div class="col-md-8">
+                <label for="imageInput" class="form-label fw-semibold">Product Image (JPG, PNG, WebP &mdash; auto-resized &lt; 500 KB)</label>
+                <input type="file" class="form-control" id="imageInput" accept="image/jpeg,image/png,image/webp">
+                <div id="imageInfo" class="form-text">Required for new products. Leave empty when editing to keep current image.</div>
+              </div>
+
+              <div class="col-12">
+                <div id="imagePreviewWrapper" class="d-none border rounded p-2 text-center bg-body-tertiary">
+                  <img id="imagePreview" src="" alt="Product preview" width="160" height="160" class="rounded object-fit-cover">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" id="saveProductBtn" class="btn btn-primary">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Product Modal -->
+  <div class="modal fade" id="viewProductModal" tabindex="-1" aria-labelledby="viewProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="viewProductModalLabel">Product Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-4 align-items-start">
+            <div class="col-md-4 text-center">
+              <img id="viewImage" src="" alt="Product image" class="img-fluid rounded border">
+            </div>
+            <div class="col-md-8">
+              <table class="table table-sm table-bordered mb-0">
+                <tbody>
+                  <tr><th scope="row">SKU</th><td id="viewSku"></td></tr>
+                  <tr><th scope="row">Product Name</th><td id="viewName"></td></tr>
+                  <tr><th scope="row">Category</th><td id="viewCategory"></td></tr>
+                  <tr><th scope="row">Brand</th><td id="viewBrand"></td></tr>
+                  <tr><th scope="row">Supplier</th><td id="viewSupplier"></td></tr>
+                  <tr><th scope="row">Unit Price</th><td id="viewUnitPrice"></td></tr>
+                  <tr><th scope="row">Cost Price</th><td id="viewCostPrice"></td></tr>
+                  <tr><th scope="row">Quantity</th><td id="viewQuantity"></td></tr>
+                  <tr><th scope="row">Reorder Level</th><td id="viewReorderLevel"></td></tr>
+                  <tr><th scope="row">Status</th><td id="viewStatus"></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Larger Image Popup Modal -->
+  <div class="modal fade" id="imageZoomModal" tabindex="-1" aria-labelledby="imageZoomModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="imageZoomModalLabel">Product Image</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="zoomImage" src="" alt="Enlarged product image" class="img-fluid rounded">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-danger" id="deleteConfirmModalLabel">Confirm Delete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete <strong id="deleteProductName"></strong>? This action cannot be undone.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/datatables/dataTables.min.js"></script>
+  <script src="/vendor/datatables/dataTables.bootstrap5.min.js"></script>
+  <script src="/vendor/datatables/dataTables.buttons.min.js"></script>
+  <script src="/vendor/datatables/buttons.bootstrap5.min.js"></script>
+  <script src="/vendor/datatables/buttons.html5.min.js"></script>
+  <script src="/vendor/datatables/buttons.print.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Product Inventory System</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+</head>
+<body class="bg-body-tertiary min-vh-100 d-flex flex-column justify-content-between">
+  <header class="border-bottom bg-body">
+    <div class="container py-3 d-flex justify-content-between align-items-center">
+      <div>
+        <span class="fw-bold fs-5">Product Inventory System</span>
+        <span class="text-body-secondary small d-block">Safi Ahmad &middot; BSCS 5th Semester &middot; Qarshi University</span>
+      </div>
+      <button type="button" id="themeToggleBtn" class="btn btn-outline-secondary btn-sm">
+        Dark Mode
+      </button>
+    </div>
+  </header>
+
+  <main class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h1 class="h4 fw-bold mb-1">Sign In</h1>
+            <p class="text-body-secondary small mb-4">
+              Enter your administrator credentials to manage products.
+            </p>
+
+            <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
+
+            <form id="loginForm" novalidate>
+              <div class="mb-3">
+                <label for="username" class="form-label fw-semibold">Username</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="username"
+                  name="username"
+                  autocomplete="username"
+                  required
+                  autofocus
+                >
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label fw-semibold">Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="password"
+                  name="password"
+                  autocomplete="current-password"
+                  required
+                >
+              </div>
+
+              <button type="submit" id="loginSubmitBtn" class="btn btn-primary w-100">
+                Sign In
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-top bg-body py-3">
+    <div class="container text-center text-body-secondary small">
+      Product Inventory System &middot; Developed by Safi Ahmad, BSCS 5th Semester, Qarshi University
+    </div>
+  </footer>
+
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
